@@ -6,5 +6,8 @@
     "paseo": ">=0.22.3"
   },
   "icon": "assets/icon.png",
-  "media": []
+  "media": [
+    "assets/screenshot.png",
+    "assets/screenshot-list.png"
+  ]
 }

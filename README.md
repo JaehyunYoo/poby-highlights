@@ -2,6 +2,10 @@
 
 A highlighter for [Paseo](https://paseo.sh) chats. Select the sentences that matter in an agent reply, keep them, and find them again.
 
+![Saved sentences colored in a chat](assets/screenshot.png)
+
+![The Highlighter list](assets/screenshot-list.png)
+
 ## Features
 
 - Select text in a chat and save it in one of four colors (desktop and web)
