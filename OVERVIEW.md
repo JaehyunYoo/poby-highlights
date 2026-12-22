@@ -9,7 +9,7 @@ Save the key sentences of agent replies and read them again.
 
 ## Setup
 
-Requires Paseo 0.22.3 or later. No accounts or tokens. The four colors can be changed in the plugin settings.
+Requires Paseo 0.22.3 or later. No accounts or tokens. The interface follows the app language: Korean, or English for every other language. The four colors can be changed in the plugin settings.
 
 ## Data
 

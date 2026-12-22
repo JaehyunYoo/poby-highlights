@@ -3,6 +3,7 @@ import { SidebarRow } from "@getpaseo/plugin/client/ui";
 import { emitChanged } from "./client/changes";
 import { ColorSettings } from "./client/colors";
 import { HighlightsPanel, HighlightsScreen } from "./client/list";
+import { messages } from "./client/messages";
 import { HighlightsPill } from "./client/pill";
 import { startPainting } from "./client/paint";
 import { installSelectionButton } from "./client/web";
@@ -22,7 +23,7 @@ export default function contribute(client: PluginClientContext) {
   const painting = startPainting(client);
   const removers = [
     painting.remove,
-    client.addSettingsScreen({ id: "colors", title: "형광펜 색", icon: "Palette", Component: ColorSettings }),
+    client.addSettingsScreen({ id: "colors", title: messages.message("colorsTitle"), icon: "Palette", Component: ColorSettings }),
     client.addScreen({ id: "all", title: "Highlighter", Component: HighlightsScreen }),
     client.addSidebarHeaderItem({ id: "all", title: "Highlighter", Component: HighlightsItem }),
     client.addAgentPanel({
@@ -45,8 +46,8 @@ export default function contribute(client: PluginClientContext) {
     }),
     client.addSlashCommand({
       name: "hl",
-      description: "하이라이트로 저장",
-      argumentHint: "<저장할 문장>",
+      description: messages.message("slashDescription"),
+      argumentHint: messages.message("slashHint"),
       context: "agent",
       async onSubmit({ args, agent, workspace, rpc, openScreen }) {
         if (!args.trim()) return openScreen({ screenId: "all" });
@@ -71,12 +72,14 @@ export default function contribute(client: PluginClientContext) {
           workspaceName: anchor.workspaceName,
         });
         emitChanged();
-        return duplicate ? "✓ 색 변경됨" : "✓ 저장됨";
+        return client.i18n.t(messages, duplicate ? "recolored" : "saved");
       } catch (error) {
         console.error("[poby-highlights] save failed", error);
-        return "저장 실패";
+        return client.i18n.t(messages, "saveFailed");
       }
-    }, painting.palette),
+    }, painting.palette, (key, number) =>
+      key === "save" ? client.i18n.t(messages, "save") : client.i18n.t(messages, "saveColor", { number: number! }),
+    ),
   ];
   return () => {
     for (const remove of removers.reverse()) remove();

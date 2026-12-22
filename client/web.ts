@@ -189,6 +189,7 @@ function findAnchor(node: any): ChatAnchor | null {
 export function installSelectionButton(
   save: (text: string, anchor: ChatAnchor, color: HighlightColor) => Promise<string>,
   palette: () => Palette,
+  label: (key: "save" | "saveColor", number?: number) => string,
 ): () => void {
   if (Platform.OS !== "web" || typeof document === "undefined") return () => {};
 
@@ -234,12 +235,12 @@ export function installSelectionButton(
     });
     // Keep the text selected while the toolbar is pressed.
     button.addEventListener("mousedown", (event: any) => event.preventDefault());
-    button.append("🖍 저장");
+    button.append(`🖍 ${label("save")}`);
     const target = button;
     COLORS.forEach((color, index) => {
       const dot = document.createElement("button");
       dot.type = "button";
-      dot.setAttribute("aria-label", `색상 ${index + 1}로 저장`);
+      dot.setAttribute("aria-label", label("saveColor", index + 1));
       Object.assign(dot.style, {
         width: "18px",
         height: "18px",

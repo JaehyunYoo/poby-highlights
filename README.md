@@ -14,6 +14,7 @@ A highlighter for [Paseo](https://paseo.sh) chats. Select the sentences that mat
 - All highlights in one screen, or per agent from the button above the composer
 - Notes, search, color filter, quote to composer, Markdown copy
 - Four customizable colors (**Settings → Plugins → Poby Highlighter**)
+- English and Korean, following the app language (other languages show English)
 
 ## Installation
 

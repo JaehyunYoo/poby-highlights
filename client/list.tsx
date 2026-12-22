@@ -5,6 +5,7 @@ import {
   type PluginScreenProps,
   useComposers,
   useRpc,
+  useTranslation,
 } from "@getpaseo/plugin/client";
 import { copyText, Icon, ScrollView, TextInput, useToast } from "@getpaseo/plugin/client/ui";
 import { useState } from "react";
@@ -20,6 +21,7 @@ import {
 } from "../shared/highlights";
 import { emitChanged } from "./changes";
 import { toMarkdown, toQuote } from "./markdown";
+import { messages } from "./messages";
 import { useHighlights } from "./use-highlights";
 import { requestFocus } from "./web";
 
@@ -41,6 +43,7 @@ function Action({ theme, icon, label, onPress }: { theme: Theme; icon: string; l
 }
 
 function Card({ item, theme, openAgent, showSource }: { item: Highlight; theme: Theme; openAgent: OpenAgent; showSource: boolean }) {
+  const { t } = useTranslation(messages);
   const update = useRpc(updateHighlight);
   const remove = useRpc(removeHighlight);
   const toast = useToast();
@@ -63,7 +66,7 @@ function Card({ item, theme, openAgent, showSource }: { item: Highlight; theme: 
     run(async () => {
       if (!composer) {
         await copyText(toQuote(item.text));
-        toast.show("입력창을 열 수 없어 인용문을 복사했습니다");
+        toast.show(t("quoteCopied"));
         return;
       }
       composer.insertText(toQuote(item.text));
@@ -95,7 +98,7 @@ function Card({ item, theme, openAgent, showSource }: { item: Highlight; theme: 
           multiline
           value={note}
           onChangeText={setNote}
-          placeholder="메모"
+          placeholder={t("note")}
           placeholderTextColor={theme.colors.foregroundMuted}
           style={{ ...text, borderWidth: 1, borderColor: theme.colors.border, borderRadius: 8, padding: 8 }}
         />
@@ -106,11 +109,11 @@ function Card({ item, theme, openAgent, showSource }: { item: Highlight; theme: 
         </Text>
       ) : null}
       <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 4 }}>
-        {COLORS.map((color) => (
+        {COLORS.map((color, index) => (
           <Pressable
             key={color}
             accessibilityRole="button"
-            accessibilityLabel={`색상 ${color}`}
+            accessibilityLabel={t("setColor", { number: index + 1 })}
             onPress={() => run(() => update({ id: item.id, color }))}
             style={{ padding: 4 }}
           >
@@ -129,7 +132,7 @@ function Card({ item, theme, openAgent, showSource }: { item: Highlight; theme: 
         <Action
           theme={theme}
           icon={note === null ? "Pencil" : "Check"}
-          label={note === null ? "메모" : "메모 저장"}
+          label={note === null ? t("note") : t("saveNote")}
           onPress={() => {
             if (note === null) return setNote(item.note);
             void run(async () => {
@@ -138,16 +141,16 @@ function Card({ item, theme, openAgent, showSource }: { item: Highlight; theme: 
             });
           }}
         />
-        <Action theme={theme} icon="Quote" label="인용" onPress={quoteToAgent} />
-        <Action theme={theme} icon="Copy" label="복사" onPress={() => run(() => copyText(item.text), "복사했습니다")} />
-        {openAgent ? <Action theme={theme} icon="ExternalLink" label="원본 대화" onPress={() => {
+        <Action theme={theme} icon="Quote" label={t("quote")} onPress={quoteToAgent} />
+        <Action theme={theme} icon="Copy" label={t("copy")} onPress={() => run(() => copyText(item.text), t("copied"))} />
+        {openAgent ? <Action theme={theme} icon="ExternalLink" label={t("source")} onPress={() => {
           requestFocus(item.id);
           openAgent(item.agentId);
         }} /> : null}
         <Action
           theme={theme}
           icon="Trash2"
-          label={confirming ? "한 번 더 누르면 삭제" : "삭제"}
+          label={confirming ? t("confirmDelete") : t("delete")}
           onPress={() => {
             if (!confirming) return setConfirming(true);
             void run(() => remove({ id: item.id }));
@@ -167,6 +170,7 @@ interface ListProps {
 }
 
 function HighlightList({ theme, compact, source, openAgent }: ListProps) {
+  const { t } = useTranslation(messages);
   const query = useHighlights();
   const add = useRpc(addHighlight);
   const toast = useToast();
@@ -216,23 +220,23 @@ function HighlightList({ theme, compact, source, openAgent }: ListProps) {
       <TextInput
         value={search}
         onChangeText={setSearch}
-        placeholder="검색"
+        placeholder={t("search")}
         placeholderTextColor={theme.colors.foregroundMuted}
         style={input}
       />
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-        {[null, ...COLORS].map((value) => (
+        {[null, ...COLORS].map((value, number) => (
           <Pressable
             key={value ?? "all"}
             accessibilityRole="button"
-            accessibilityLabel={value ? `${value} 색상만 보기` : "모든 색상"}
+            accessibilityLabel={value ? t("onlyColor", { number }) : t("allColors")}
             onPress={() => setColor(value)}
             style={{ padding: 4, borderRadius: 8, backgroundColor: color === value ? theme.colors.surface1 : "transparent" }}
           >
             {value ? (
               <View style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: palette[value] }} />
             ) : (
-              <Text style={muted}>전체</Text>
+              <Text style={muted}>{t("all")}</Text>
             )}
           </Pressable>
         ))}
@@ -241,8 +245,8 @@ function HighlightList({ theme, compact, source, openAgent }: ListProps) {
           <Action
             theme={theme}
             icon="FileDown"
-            label="Markdown 복사"
-            onPress={() => void copyText(toMarkdown(items)).then(() => toast.show(`${items.length}개를 복사했습니다`))}
+            label={t("copyMarkdown")}
+            onPress={() => void copyText(toMarkdown(items, t("markdownNote"))).then(() => toast.show(t("copiedCount", { count: items.length })))}
           />
         ) : null}
       </View>
@@ -252,20 +256,20 @@ function HighlightList({ theme, compact, source, openAgent }: ListProps) {
             value={draft}
             onChangeText={setDraft}
             onSubmitEditing={addDraft}
-            placeholder="붙여넣어 직접 추가"
+            placeholder={t("addPlaceholder")}
             placeholderTextColor={theme.colors.foregroundMuted}
             style={{ ...input, flex: 1 }}
           />
-          <Action theme={theme} icon="Plus" label="추가" onPress={addDraft} />
+          <Action theme={theme} icon="Plus" label={t("add")} onPress={addDraft} />
         </View>
       ) : null}
       {query.isError ? (
-        <Text style={{ color: theme.colors.foreground }}>불러오지 못했습니다: {query.error.message}</Text>
+        <Text style={{ color: theme.colors.foreground }}>{t("loadFailed", { error: query.error.message })}</Text>
       ) : query.isPending ? (
-        <Text style={muted}>불러오는 중…</Text>
+        <Text style={muted}>{t("loading")}</Text>
       ) : items.length === 0 ? (
         <Text style={muted}>
-          {needle || color ? "조건에 맞는 하이라이트가 없습니다." : "아직 없습니다. 답변에서 텍스트를 드래그하거나 /hl 로 저장하세요."}
+          {needle || color ? t("noMatch") : t("empty")}
         </Text>
       ) : (
         items.map((item) => (
