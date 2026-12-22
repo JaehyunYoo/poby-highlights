@@ -1,0 +1,10 @@
+{
+  "id": "poby-highlights",
+  "name": "Poby Highlighter",
+  "description": "Save highlighted text from agent replies, color it in the chat, and collect it in one place in Paseo.",
+  "requirements": {
+    "paseo": ">=0.22.3"
+  },
+  "icon": "assets/icon.png",
+  "media": []
+}
